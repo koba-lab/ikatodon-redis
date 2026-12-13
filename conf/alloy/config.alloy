@@ -1,0 +1,38 @@
+// ホストと Redis のメトリクスを Grafana Cloud へ送る
+
+prometheus.exporter.unix "host" {
+	procfs_path = "/host/proc"
+	sysfs_path  = "/host/sys"
+	rootfs_path = "/host/root"
+
+	// コンテナのネットワーク名前空間の値になり、ホストの値ではないため外す
+	disable_collectors = ["arp", "conntrack", "netclass", "netdev", "netstat", "sockstat"]
+}
+
+prometheus.exporter.redis "redis" {
+	redis_addr = "redis:6379"
+}
+
+prometheus.scrape "default" {
+	targets = array.concat(
+		prometheus.exporter.unix.host.targets,
+		prometheus.exporter.redis.redis.targets,
+	)
+	scrape_interval = "60s"
+	forward_to      = [prometheus.remote_write.grafana_cloud.receiver]
+}
+
+prometheus.remote_write "grafana_cloud" {
+	external_labels = {
+		host = "ikatodon-redis",
+	}
+
+	endpoint {
+		url = sys.env("GRAFANA_CLOUD_PROMETHEUS_URL")
+
+		basic_auth {
+			username = sys.env("GRAFANA_CLOUD_PROMETHEUS_USER")
+			password = sys.env("GRAFANA_CLOUD_TOKEN")
+		}
+	}
+}
