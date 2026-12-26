@@ -28,7 +28,7 @@ services:
 
   alloy:
     restart: always
-    image: grafana/alloy:v1.22.1
+    image: grafana/alloy:v1.23.0
     networks:
       - external_network
       - internal_network
@@ -45,10 +45,12 @@ services:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
       - /:/host/root:ro,rslave
-    depends_on:
-      - redis
+      - alloy-data:/var/lib/alloy/data
 
 networks:
   external_network:
   internal_network:
     internal: true
+
+volumes:
+  alloy-data:

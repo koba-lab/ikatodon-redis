@@ -13,11 +13,11 @@ GRAFANA_CLOUD_PROMETHEUS_USER=123456
 GRAFANA_CLOUD_TOKEN=glc_...
 ```
 
-起動は `alloy` だけを対象にします。既存の `redis` / `nginx` は作り直されません。
+起動は `alloy` だけを対象にし、`--no-deps` で他のサービスには触れません。既存の `redis` / `nginx` は作り直されません。
 
 ```bash
 docker compose pull alloy
-docker compose up -d alloy
+docker compose up -d --no-deps alloy
 docker compose logs -f alloy
 ```
 
