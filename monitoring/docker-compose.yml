@@ -1,0 +1,61 @@
+# ホストと Redis のメトリクスを Grafana Cloud へ送る
+# redis / nginx の compose とは別プロジェクトにして、互いに作り直しが起きないようにしている
+# mem_limit を docker-compose v1 で効かせるため file format 2.4 にしている
+version: '2.4'
+
+services:
+  vmagent:
+    image: victoriametrics/vmagent:v1.159.0
+    restart: always
+    network_mode: host
+    mem_limit: 64m
+    memswap_limit: 64m
+    environment:
+      - remoteWrite_url=${GRAFANA_CLOUD_PROMETHEUS_URL}
+      - remoteWrite_basicAuth_username=${GRAFANA_CLOUD_PROMETHEUS_USER}
+      - remoteWrite_basicAuth_password=${GRAFANA_CLOUD_TOKEN}
+    command:
+      - -envflag.enable
+      - -httpListenAddr=127.0.0.1:8429
+      - -promscrape.config=/etc/vmagent/scrape.yml
+      - -remoteWrite.forcePromProto
+      - -remoteWrite.tmpDataPath=/vmagent-data
+      - -remoteWrite.maxDiskUsagePerURL=512MB
+    volumes:
+      - ./scrape.yml:/etc/vmagent/scrape.yml:ro
+      - vmagent-data:/vmagent-data
+
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    restart: always
+    network_mode: host
+    pid: host
+    mem_limit: 32m
+    memswap_limit: 32m
+    command:
+      - --path.rootfs=/host
+      - --web.listen-address=127.0.0.1:9100
+    volumes:
+      - /:/host:ro
+
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.100.0
+    restart: always
+    mem_limit: 32m
+    memswap_limit: 32m
+    environment:
+      - REDIS_ADDR=redis://redis:6379
+    ports:
+      - 127.0.0.1:9121:9121
+    networks:
+      - default
+      - redis
+
+networks:
+  # redis / nginx の compose が作る内部ネットワーク
+  redis:
+    external: true
+    name: mastodon_internal_network
+
+volumes:
+  vmagent-data:
