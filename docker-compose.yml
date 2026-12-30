@@ -60,7 +60,7 @@ services:
       - --path.rootfs=/host
       - --web.listen-address=127.0.0.1:9100
     volumes:
-      - /:/host:ro
+      - /:/host:ro,rslave
 
   redis-exporter:
     restart: always
