@@ -3,7 +3,7 @@ redis with docker-compose &amp; nginx
 
 ## 監視（Grafana Cloud）
 
-`monitoring/` に、ホスト（CPU・メモリ・ディスク・ネットワーク）と Redis のメトリクスを Grafana Cloud へ送る構成があります。redis / nginx とは別の compose プロジェクトなので、監視側の起動や停止で redis / nginx が作り直されることはありません。
+`docker-compose.yml` の次の3つが、ホスト（CPU・メモリ・ディスク・ネットワーク）と Redis のメトリクスを Grafana Cloud へ送ります。
 
 | サービス | 役割 | メモリ上限 |
 | --- | --- | --- |
@@ -11,11 +11,11 @@ redis with docker-compose &amp; nginx
 | `node-exporter` | ホストのメトリクス（`127.0.0.1:9100`） | 32MB |
 | `redis-exporter` | Redis のメトリクス（`127.0.0.1:9121`） | 32MB |
 
-収集対象は `monitoring/scrape.yml` に、対象ごとに `host` ラベルを付けて書きます。
+収集対象は `conf/vmagent/scrape.yml` に、対象ごとに `host` ラベルを付けて書きます。
 
 ### 起動
 
-`monitoring/.env` に接続情報を置きます（`.gitignore` 済み）。
+`docker-compose.yml` と同じディレクトリの `.env` に接続情報を置きます（`.gitignore` 済み）。
 
 ```
 GRAFANA_CLOUD_PROMETHEUS_URL=https://prometheus-xxx.grafana.net/api/prom/push
@@ -24,19 +24,14 @@ GRAFANA_CLOUD_TOKEN=glc_...
 ```
 
 ```bash
-cd monitoring
-docker-compose pull
+docker-compose pull vmagent node-exporter redis-exporter
 docker-compose up -d
-docker-compose ps
 ```
 
-`redis-exporter` は redis / nginx の compose が作る `mastodon_internal_network` に参加します。名前が違う場合は `docker network ls` で確かめて `monitoring/docker-compose.yml` を直してください。
+`redis` / `nginx` は定義が変わらないので作り直されません（`is up-to-date` と表示されます）。
 
 ### 止める
 
 ```bash
-cd monitoring
-docker-compose down
+docker-compose rm -sf vmagent node-exporter redis-exporter
 ```
-
-redis / nginx とそのネットワークには影響しません。送信待ちのデータ（`vmagent-data` ボリューム）も消す場合は `docker-compose down -v` にします。
