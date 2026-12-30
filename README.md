@@ -24,14 +24,12 @@ GRAFANA_CLOUD_TOKEN=glc_...
 ```
 
 ```bash
-docker-compose pull vmagent node-exporter redis-exporter
-docker-compose up -d
+docker compose pull vmagent node-exporter redis-exporter
+docker compose up -d
 ```
-
-`redis` / `nginx` は定義が変わらないので作り直されません（`is up-to-date` と表示されます）。
 
 ### 止める
 
 ```bash
-docker-compose rm -sf vmagent node-exporter redis-exporter
+docker compose rm -sf vmagent node-exporter redis-exporter
 ```
