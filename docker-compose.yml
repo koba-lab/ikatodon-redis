@@ -37,6 +37,9 @@ services:
       - remoteWrite_url=${GRAFANA_CLOUD_PROMETHEUS_URL}
       - remoteWrite_basicAuth_username=${GRAFANA_CLOUD_PROMETHEUS_USER}
       - remoteWrite_basicAuth_password=${GRAFANA_CLOUD_TOKEN}
+      - DB_PRIVATE_IP=${DB_PRIVATE_IP:?}
+      - WEB1_PRIVATE_IP=${WEB1_PRIVATE_IP:?}
+      - WEB2_PRIVATE_IP=${WEB2_PRIVATE_IP:?}
     command:
       - -envflag.enable
       - -httpListenAddr=127.0.0.1:8429
