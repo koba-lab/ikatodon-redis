@@ -1,4 +1,4 @@
-version: '3'
+version: '2.4'
 services:
   redis:
     restart: always
@@ -26,7 +26,58 @@ services:
     depends_on:
       - redis
 
+  # ホストと Redis のメトリクスを Grafana Cloud へ送る
+  vmagent:
+    restart: always
+    image: victoriametrics/vmagent:v1.159.0
+    network_mode: host
+    mem_limit: 64m
+    memswap_limit: 64m
+    environment:
+      - remoteWrite_url=${GRAFANA_CLOUD_PROMETHEUS_URL}
+      - remoteWrite_basicAuth_username=${GRAFANA_CLOUD_PROMETHEUS_USER}
+      - remoteWrite_basicAuth_password=${GRAFANA_CLOUD_TOKEN}
+    command:
+      - -envflag.enable
+      - -httpListenAddr=127.0.0.1:8429
+      - -promscrape.config=/etc/vmagent/scrape.yml
+      - -remoteWrite.forcePromProto
+      - -remoteWrite.tmpDataPath=/vmagent-data
+      - -remoteWrite.maxDiskUsagePerURL=512MB
+    volumes:
+      - ./conf/vmagent/scrape.yml:/etc/vmagent/scrape.yml:ro
+      - vmagent-data:/vmagent-data
+
+  node-exporter:
+    restart: always
+    image: prom/node-exporter:v1.13.1
+    network_mode: host
+    pid: host
+    mem_limit: 32m
+    memswap_limit: 32m
+    command:
+      - --path.rootfs=/host
+      - --web.listen-address=127.0.0.1:9100
+    volumes:
+      - /:/host:ro,rslave
+
+  redis-exporter:
+    restart: always
+    image: oliver006/redis_exporter:v1.100.0
+    mem_limit: 32m
+    memswap_limit: 32m
+    networks:
+      - external_network
+      - internal_network
+    environment:
+      - REDIS_ADDR=redis://redis:6379
+    ports:
+      - 127.0.0.1:9121:9121
+
 networks:
   external_network:
   internal_network:
     internal: true
+
+volumes:
+  vmagent-data:
