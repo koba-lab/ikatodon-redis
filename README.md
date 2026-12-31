@@ -3,7 +3,7 @@ redis with docker-compose &amp; nginx
 
 ## 監視（Grafana Cloud）
 
-`docker-compose.yml` の次の3つが、ホスト（CPU・メモリ・ディスク・ネットワーク）と Redis のメトリクスを Grafana Cloud へ送ります。
+`docker-compose.yml` の次の3つが、このホストと Redis のメトリクスに加えて、DB・Web サーバーの計測役（koba-lab/ikatodon-db、koba-lab/ikatodon-web）の値もプライベート網から集め、まとめて Grafana Cloud へ送ります。
 
 | サービス | 役割 | メモリ上限 |
 | --- | --- | --- |
@@ -21,6 +21,9 @@ redis with docker-compose &amp; nginx
 GRAFANA_CLOUD_PROMETHEUS_URL=https://prometheus-xxx.grafana.net/api/prom/push
 GRAFANA_CLOUD_PROMETHEUS_USER=123456
 GRAFANA_CLOUD_TOKEN=glc_...
+DB_PRIVATE_IP=<DB サーバーのプライベート IP>
+WEB1_PRIVATE_IP=<Web サーバー 1 のプライベート IP>
+WEB2_PRIVATE_IP=<Web サーバー 2 のプライベート IP>
 ```
 
 ```bash

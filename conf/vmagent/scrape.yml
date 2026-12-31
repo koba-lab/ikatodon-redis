@@ -7,9 +7,24 @@ scrape_configs:
       - targets: ['127.0.0.1:9100']
         labels:
           host: ikatodon-redis
+      - targets: ['%{DB_PRIVATE_IP}:9100']
+        labels:
+          host: ikatodon-db
+      - targets: ['%{WEB1_PRIVATE_IP}:9100']
+        labels:
+          host: ikatodon-web1
+      - targets: ['%{WEB2_PRIVATE_IP}:9100']
+        labels:
+          host: ikatodon-web2
 
   - job_name: redis
     static_configs:
       - targets: ['127.0.0.1:9121']
         labels:
           host: ikatodon-redis
+
+  - job_name: postgres
+    static_configs:
+      - targets: ['%{DB_PRIVATE_IP}:9187']
+        labels:
+          host: ikatodon-db
