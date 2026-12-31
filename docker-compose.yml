@@ -53,7 +53,7 @@ services:
 
   node-exporter:
     restart: always
-    image: prom/node-exporter:v1.13.1
+    image: prom/node-exporter:v1
     network_mode: host
     pid: host
     mem_limit: 32m
